@@ -6,7 +6,7 @@ import logging
 import re
 
 from ai_analysis import get_ai_service
-from ai_providers.catalog import get_provider_default_model
+from ai_providers.catalog import normalize_deepseek_model
 from commit_analysis import get_commit_details, is_merge_commit
 
 logger = logging.getLogger(__name__)
@@ -135,7 +135,7 @@ _DS_POLISH_PAIR = {
 
 
 def _polish_model_chain(model):
-    primary = (model or "").strip() or get_provider_default_model("deepseek")
+    primary = normalize_deepseek_model(model)
     chain = [primary]
     other = _DS_POLISH_PAIR.get(primary)
     if other:

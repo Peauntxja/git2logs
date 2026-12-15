@@ -11,7 +11,11 @@ from pathlib import Path
 from tkinter import messagebox
 
 from config import ReportConfig
-from ai_providers.catalog import get_provider_default_model
+from ai_providers.catalog import (
+    DEEPSEEK_UI_LABELS,
+    get_provider_default_model,
+    normalize_deepseek_model,
+)
 from models import ReportParams, AIParams, ExcelParams
 
 logger = logging.getLogger(__name__)
@@ -41,6 +45,8 @@ class ServiceBridgeMixin:
                 "polish_enabled", "polish_model",
             )
         }
+        if preferences.get("polish_model") is not None:
+            preferences["polish_model"] = normalize_deepseek_model(preferences["polish_model"])
         try:
             path = self._preferences_path()
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -71,6 +77,9 @@ class ServiceBridgeMixin:
             if field is None or key not in preferences:
                 continue
             field.set(preferences[key] if preferences[key] is not None else "")
+        if hasattr(self, "polish_model") and self.polish_model is not None:
+            api_id = normalize_deepseek_model(self.polish_model.get())
+            self.polish_model.set(DEEPSEEK_UI_LABELS.get(api_id, api_id))
         if preferences.get("polish_enabled") and hasattr(self, "toggle_polish_config"):
             self.toggle_polish_config()
         if self.branch.get().strip() and hasattr(self, "show_advanced_options"):
@@ -234,7 +243,7 @@ class ServiceBridgeMixin:
 
         polish_enabled = bool(params.get('polish_enabled'))
         polish_api_key = (params.get('polish_api_key') or '').strip() or None
-        polish_model = (params.get('polish_model') or '').strip() or get_provider_default_model("deepseek")
+        polish_model = normalize_deepseek_model(params.get('polish_model'))
         polish_formats = {'daily_report', 'html', 'png', 'all'}
         if polish_enabled and output_format in polish_formats and not polish_api_key:
             self.log("错误: 已开启 AI 润色，请填写 DeepSeek API Key", "error")

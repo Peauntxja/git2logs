@@ -278,9 +278,9 @@ class DateOutputTabMixin:
         self.output_hint.grid(row=3, column=0, sticky="w", padx=20, pady=(0, 12))
         self._track_label_secondary(self.output_hint)
 
-        from ai_providers.catalog import get_provider_default_model, get_provider_models
-        polish_models = get_provider_models("deepseek")
-        polish_default = get_provider_default_model("deepseek")
+        from ai_providers.catalog import get_deepseek_ui_default, get_deepseek_ui_models
+        polish_models = get_deepseek_ui_models()
+        polish_default = get_deepseek_ui_default()
         self.polish_enabled = ctk.BooleanVar(value=False)
         polish_row = ctk.CTkFrame(output_card, fg_color="transparent")
         polish_row.grid(row=4, column=0, sticky="ew", padx=20, pady=(0, 8))
@@ -329,6 +329,7 @@ class DateOutputTabMixin:
             dropdown_text_color=self.text_primary,
             dropdown_hover_color=self.styles.colors['hover'],
         )
+        polish_model_combo.set(polish_default)
         polish_model_combo.grid(row=0, column=1, sticky="ew", padx=(12, 0), pady=(0, 6))
         self._track_combo(polish_model_combo)
 

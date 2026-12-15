@@ -29,8 +29,21 @@ class AICatalogTests(unittest.TestCase):
                 self.assertIn(default, options)
 
     def test_unknown_service_falls_back_to_openai(self):
-        self.assertEqual(get_provider_default_model("unknown"), "gpt-5.6-luna")
+        self.assertEqual(get_provider_default_model("unknown"), "gpt-6.2-sol")
         self.assertTrue(len(get_provider_models("unknown")) > 0)
+
+    def test_normalize_deepseek_model_aliases(self):
+        from ai_providers.catalog import (
+            get_deepseek_ui_default,
+            normalize_deepseek_model,
+        )
+
+        self.assertEqual(normalize_deepseek_model("deepseek-chat"), "deepseek-flash")
+        self.assertEqual(normalize_deepseek_model("deepseek-v4"), "deepseek-v4-pro")
+        self.assertEqual(normalize_deepseek_model("deepseek-flash"), "deepseek-flash")
+        self.assertEqual(normalize_deepseek_model("V4.1-Flash-1214"), "deepseek-flash")
+        self.assertEqual(normalize_deepseek_model(""), "deepseek-flash")
+        self.assertEqual(get_deepseek_ui_default(), "V4.1-Flash-1214")
 
 
 if __name__ == "__main__":
